@@ -40,7 +40,7 @@ for v in src:
     assert [x['years'] for x in c]==[1,3,5,7,10]==[x['years'] for x in mc]
     r=dict(id=v['id'],b=v['brand'],m=v['model'],t=v['trim'],p=v['powertrain'],y=v['model_year'],body=body(v['brand'],v['model']),
       list=p['list_price'],real=p['real_cost'],sell=v['selling_costs']['total'],val=[x['private_sale_price'] for x in c],
-      trade=[x.get('dealer_tradein_price') for x in c],maint=[x['cumulative_cost'] for x in mc],conf=[x['confidence'] for x in c],asof=c[0]['as_of'],used=family(v['brand'],v['model']))
+      trade=[x.get('dealer_tradein_price') for x in c],maint=[x['cumulative_cost'] for x in mc],conf=[x['confidence'] for x in c],asof=[x['as_of'][:7] for x in c],off=v.get('on_sale') is False,used=family(v['brand'],v['model']))
     for i,s in enumerate(v['cost_summary']): assert r['real']-r['val'][i]+r['maint'][i]+r['sell']==s['total_cost'],(v['id'],i)
     out.append(r)
 dates=[x['as_of'] for v in src for x in v['value_checkpoints']];as_of=[min(dates),max(dates)]

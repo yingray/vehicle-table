@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the browser data files for index.html from data/vehicles.json.
+"""Build the browser data files for cost.html from data/vehicles.json.
 
 The source file is ~3.7 MB because every estimate carries a long provenance
 note. The page only needs a small subset to draw the ranking, the table and the

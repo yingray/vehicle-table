@@ -29,7 +29,7 @@ DERIVED = ("retention_ratio", "depreciation_amount", "cumulative_cost", "cost_su
 TOP_KEYS = {
     "id", "brand", "model", "trim", "model_year", "powertrain", "currency",
     "assumptions", "purchase", "selling_costs", "value_checkpoints",
-    "maintenance", "sources", "updated_at",
+    "maintenance", "sources", "updated_at", "on_sale",
 }
 
 

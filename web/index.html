@@ -29,11 +29,15 @@ ol{list-style:none;margin:0;padding:0}
 .tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:28px}.tiers h3{font-size:18px;margin:0 0 10px;border-top:4px solid var(--blue);padding-top:10px}
 .tiers .rank button{grid-template-columns:1fr auto}.tiers .rank em{font-size:21px}.tiers .rank li button{border-color:#c9ced8}
 .all{margin-block:60px;padding-bottom:env(safe-area-inset-bottom,0px)}.tb{overflow-x:auto;max-height:70vh;overscroll-behavior-x:contain;border-block:3px solid}
+.all{min-height:100svh}.find{display:grid;grid-template-columns:auto minmax(0,440px) 1fr;gap:8px 14px;align-items:center}.find{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 10px)}.find label{font-weight:700}.find p{margin:0;font-size:15px}
+.find input{height:48px;width:100%;border:1.5px solid;border-radius:4px;background:#fff;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.chips button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid #c9ced8;border-radius:4px;background:#fff;font-size:15px}.chips button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:#fff;font-weight:700}.chips small{font-size:13px;margin-left:5px}
+.none{padding:32px 8px;text-align:center}.none p{margin:0 0 12px}.none button{min-height:48px;padding:0 22px;border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:700}
 .tb table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}.tb th{position:sticky;top:0;background:#fff;z-index:1;padding:0;text-align:right;border-bottom:1px solid}
 .tb th:first-child,.tb td:first-child{text-align:left}.tb th button{border:0;background:none;min-height:46px;font-weight:700;padding:0 8px;white-space:nowrap}.tb th[aria-sort] button{color:var(--red)}
 .tb td{padding:10px 8px;text-align:right;border-bottom:1px solid #dfe3ea;white-space:nowrap}.tb td:first-child{white-space:normal}.tb td button{border:0;background:none;text-align:left;padding:0;font-weight:700;min-height:44px;text-decoration:underline;text-decoration-color:#d81e3a66;text-underline-offset:4px}.tb td small{display:block;font-weight:400;font-size:13px}
 @media(max-width:1100px){.tiers{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.two,.tiers{grid-template-columns:1fr}.lane{grid-template-columns:1fr;padding-top:10px}.lane h3{display:flex;gap:10px;align-items:baseline}.axis{grid-template-columns:1fr}.axis span{display:none}.tb .x{display:none}.mast span{font-size:13px}}
+@media(max-width:640px){.find{grid-template-columns:1fr auto}.find input{grid-column:1/-1;grid-row:2}.find p{text-align:right}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1*max(5vw,16px));padding:2px max(5vw,16px)}.two,.tiers{grid-template-columns:1fr}.lane{grid-template-columns:1fr;padding-top:10px}.lane h3{display:flex;gap:10px;align-items:baseline}.axis{grid-template-columns:1fr}.axis span{display:none}.tb .x{display:none}.mast span{font-size:13px}}
 </style></head><body>
 <header class="w"><div class="mast"><b>車價週報</b><span><span id="asof"></span></span></div>
 <h1 id="h"></h1><p class="lede" id="lede"></p>
@@ -41,9 +45,9 @@ ol{list-style:none;margin:0;padding:0}
 <main><section class="w swarm" aria-label="各動力殘值分布"><div id="lanes"></div><div class="axis"><span></span><div id="ax"></div></div><p class="cap">一台小車代表一個車款，越右邊剩下的價值越高。紅線是該動力的中位數。點車看細節。</p></section>
 <section class="pink"><div class="w two"><div><h2 id="t1"></h2><ol class="rank" id="top"></ol></div><div><h2 id="t2"></h2><ol class="rank" id="bot"></ol></div></div></section>
 <section class="w" style="padding-block:56px 0"><h2>同樣預算，每月花最少的是誰</h2><div class="tiers" id="tiers"></div></section>
-<section class="w all"><h2>完整行情</h2><div class="tb"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><p class="cap">金額單位為萬元，每月成本單位為元。7 年與 10 年多為推估，適合比高低，不適合當精確報價。</p></section></main>
+<section class="w all"><h2>完整行情</h2><div class="find"><label for="q">找車</label><input id="q" type="search" placeholder="車款、動力或車型，例如 CRV 油電" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><p id="n" role="status"></p></div><div class="chips" id="brands" role="group" aria-label="品牌，可複選"></div><div class="tb" id="list"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table><div class="none" id="none" hidden><p>沒有符合的車。換個字，或放寬品牌。</p><button type="button" id="clr">清除條件</button></div></div><p class="cap">金額單位為萬元，每月成本單位為元。7 年與 10 年多為推估，適合比高低，不適合當精確報價。</p></section></main>
 <script type="module">
-import{load,asOf,cost,car,seg,onSeg,openSheet,$,$$,esc,nf,wan,pct,brand,label,trim,POWER}from'./core.js';
+import{load,asOf,cost,car,seg,onSeg,openSheet,$,$$,esc,nf,wan,pct,brand,label,trim,POWER,BODY}from'./core.js';
 const INK={hybrid:'#123a7a',gasoline:'#5b6478',phev:'#2f7fc1',bev:'#e0506a',diesel:'#8a5a2b'},paint=c=>INK[c.p];
 let years=5,sort='month',dir=1;const cars=await load({paint});$('#asof').textContent=`${cars.length} 款，${asOf.map(d=>d.slice(0,7).replace('-','/')).join('–')} 查價`;const by=id=>cars.find(c=>c.id===id);
 $('#yrs').outerHTML=seg('yrs',years);
@@ -63,11 +67,25 @@ function swarm(){
   }
   $('#ax').innerHTML=[0,1,2,3,4].map(i=>{const k=lo+(hi-lo)*i/4;return`<i style="left:${x(k)}%">${pct(k)}%</i>`}).join('');
 }
+// Search text for each car. Spaces and marks are dropped, so CRV finds CR-V.
+const ZH={Toyota:'豐田',Lexus:'凌志',Honda:'本田',Nissan:'日產 裕隆',Mazda:'馬自達',Mitsubishi:'三菱',Suzuki:'鈴木',Ford:'福特',Hyundai:'現代',Kia:'起亞',MG:'名爵',Foxtron:'鴻華 納智捷 luxgen',BMW:'寶馬','Mercedes-Benz':'賓士 朋馳',Audi:'奧迪',Volvo:'富豪',Volkswagen:'福斯',Porsche:'保時捷',Tesla:'特斯拉','Land Rover':'荒原路華 路虎'};
+const flat=s=>s.toLowerCase().replace(/[\s\-:+.]/g,''),hay=new Map(cars.map(c=>[c,[c.b,brand(c),ZH[c.b]||'',c.m,c.t,POWER[c.p],BODY[c.body],c.off?'已停售':''].join('|').split('|').map(flat).join('|')]));
+const picked=new Set(),count=b=>cars.filter(c=>c.b===b).length;
+$('#brands').innerHTML='<button type="button" data-b="" aria-pressed="true">全部</button>'+[...new Set(cars.map(c=>c.b))].sort((a,b)=>count(b)-count(a)||a.localeCompare(b)).map(b=>`<button type="button" data-b="${esc(b)}" aria-pressed="false">${esc(brand({b}))}<small>${count(b)}</small></button>`).join('');
+const found=()=>{const w=$('#q').value.trim().split(/\s+/).map(flat).filter(Boolean);return cars.filter(c=>(!picked.size||picked.has(c.b))&&w.every(x=>hay.get(c).includes(x)))};
+function filter(){$$('#brands button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b?picked.has(b.dataset.b):!picked.size));table();$('#list').scrollTop=0}
+$('#q').addEventListener('input',filter);$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()});
+// On a phone the keyboard covers the results, so move the search box to the top.
+const lift=()=>{if(document.activeElement===$('#q')&&matchMedia('(pointer:coarse)').matches)$('.find').scrollIntoView({block:'start'})};
+$('#q').addEventListener('focus',()=>setTimeout(lift,60));window.visualViewport?.addEventListener('resize',lift);
+$('#brands').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;if(!k)picked.clear();else picked.has(k)?picked.delete(k):picked.add(k);filter()});
+$('#clr').addEventListener('click',()=>{picked.clear();$('#q').value='';filter()});
 const COL=[['name','車款'],['real','買進'],['resale','賣出','x'],['keep','剩幾成'],['month','每月成本']];
 function table(){
   const val={name:c=>label(c),real:c=>c.real,resale:c=>cost(c,years).resale,keep:c=>cost(c,years).keep,month:c=>cost(c,years).month}[sort];
   $('#th').innerHTML=COL.map(([k,n,x])=>`<th class="${x||''}" ${k===sort?`aria-sort="${dir>0?'ascending':'descending'}"`:''}><button data-k="${k}">${n}${k===sort?(dir>0?' ↑':' ↓'):''}</button></th>`).join('');
-  $('#tb').innerHTML=[...cars].sort((a,b)=>{const p=val(a),q=val(b);return dir*(typeof p==='string'?p.localeCompare(q):p-q)}).map(c=>{const k=cost(c,years);return`<tr><td><button data-id="${c.id}">${esc(label(c))}<small>${esc(trim(c))}</small></button></td><td>${wan(c.real)}</td><td class="x">${wan(k.resale)}</td><td>${pct(k.keep)}%</td><td><b>${nf(k.month)}</b></td></tr>`}).join('');
+  const l=found();$('#n').textContent=l.length===cars.length?`共 ${l.length} 款`:`${l.length} 款符合`;$('#none').hidden=l.length>0;$('.tb table').hidden=!l.length;
+  $('#tb').innerHTML=l.sort((a,b)=>{const p=val(a),q=val(b);return dir*(typeof p==='string'?p.localeCompare(q):p-q)}).map(c=>{const k=cost(c,years);return`<tr><td><button data-id="${c.id}">${esc(label(c))}<small>${esc(trim(c))}${c.off?'，已停售':''}</small></button></td><td>${wan(c.real)}</td><td class="x">${wan(k.resale)}</td><td>${pct(k.keep)}%</td><td><b>${nf(k.month)}</b></td></tr>`}).join('');
 }
 function draw(){
   const m=p=>pct(med(cars.filter(c=>c.p===p).map(c=>cost(c,years).keep))),h=m('hybrid'),b=m('bev');
@@ -77,7 +95,7 @@ function draw(){
   swarm();const k=[...cars].sort((x,y)=>cost(y,years).keep-cost(x,years).keep),f=c=>pct(cost(c,years).keep)+'%';
   $('#t1').textContent=`${years} 年後最保值`;$('#t2').textContent=`${years} 年後跌最多`;
   $('#top').innerHTML=k.slice(0,7).map(c=>row(c,f(c))).join('');$('#bot').innerHTML=k.slice(-7).reverse().map(c=>row(c,f(c))).join('');
-  $('#tiers').innerHTML=[[0,1e6,'100 萬以下'],[1e6,1.5e6,'100–150 萬'],[1.5e6,2.2e6,'150–220 萬'],[2.2e6,3e6,'220–300 萬'],[3e6,1e9,'300 萬以上']].map(([a,b,n])=>`<div><h3>${n}</h3><ol class="rank">${cars.filter(c=>c.real>=a&&c.real<b).sort((x,y)=>cost(x,years).month-cost(y,years).month).slice(0,4).map(c=>`<li><button data-id="${c.id}"><span><b>${esc(label(c))}</b><small>${esc(trim(c))}</small></span><em>${nf(cost(c,years).month)}</em></button></li>`).join('')}</ol></div>`).join('');
+  $('#tiers').innerHTML=[[0,1e6,'100 萬以下'],[1e6,1.5e6,'100–150 萬'],[1.5e6,2.2e6,'150–220 萬'],[2.2e6,3e6,'220–300 萬'],[3e6,1e9,'300 萬以上']].map(([a,b,n])=>`<div><h3>${n}</h3><ol class="rank">${cars.filter(c=>!c.off&&c.real>=a&&c.real<b).sort((x,y)=>cost(x,years).month-cost(y,years).month).slice(0,4).map(c=>`<li><button data-id="${c.id}"><span><b>${esc(label(c))}</b><small>${esc(trim(c))}</small></span><em>${nf(cost(c,years).month)}</em></button></li>`).join('')}</ol></div>`).join('');
   table();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openSheet(by(b.dataset.id),years);const s=e.target.closest('#th button');if(s){dir=s.dataset.k===sort?-dir:({keep:-1,resale:-1}[s.dataset.k]||1);sort=s.dataset.k;table()}});

@@ -71,16 +71,17 @@ export async function load(opt={}){
   dlg.addEventListener('close',()=>document.body.classList.remove('locked'));
   return d.cars;
 }
+const when=c=>[...new Set(c.asof)].sort().reverse().map((d,_,a)=>a.length>1?`${YEARS.filter((y,i)=>c.asof[i]===d).join('、')} 年的殘值在 ${d} 查價`:`殘值在 ${d} 查價`).join('，')+'。';
 const CONF={high:'高：有多筆真實行情',medium:'中：有少量行情佐證',low:'低：用上一代車款推估'};
 export function openSheet(c,years=5){
   let km=7000;const col=paint(c),shades=['var(--s-accent)','color-mix(in srgb,var(--s-accent) 50%,var(--s-bg))','color-mix(in srgb,var(--s-ink) 45%,var(--s-bg))'];
   const ud=c.used&&USED[c.used],u=ud&&ud.rows,max=u&&Math.max(...u.map(r=>r[2]));
-  dlg.innerHTML=`<div class="sh-top"><div><h2 id="sh-title">${esc(label(c))}</h2><p>${esc(trim(c))}<br>${c.y} 年式，${POWER[c.p]}${BODY[c.body]}</p></div>${car(c,col)}<button class="sh-x" aria-label="關閉">×</button></div>
+  dlg.innerHTML=`<div class="sh-top"><div><h2 id="sh-title">${esc(label(c))}</h2><p>${esc(trim(c))}<br>${c.y} 年式，${POWER[c.p]}${BODY[c.body]}${c.off?'，<b>新車已停售</b>':''}</p></div>${car(c,col)}<button class="sh-x" aria-label="關閉">×</button></div>
   <div class="sh-body" tabindex="-1"><h3>打算開幾年？</h3>${seg('sh-seg',years)}<div id="sh-live" aria-live="polite"></div>
   <h3>每個年份的數字</h3><table><thead><tr><th>持有</th><th>自售價</th><th>車商收</th><th>剩幾成</th><th>每月成本</th></tr></thead><tbody id="sh-rows"></tbody></table>
   ${u?`<h3>${esc(c.used)} 中古車開價</h3><div class="sh-used">${u.map(r=>`<div><span>${esc(r[0])}</span><u><i style="left:${r[1]/max*94}%;width:${(r[2]-r[1])/max*94}%"></i></u><span>${r[1]===r[2]?r[1]:r[1]+'–'+r[2]} 萬</span></div>`).join('')}</div><p class="sh-note">車商開價（8891 等網站），${ud.date} 擷取，同車系各版本合計。實際收購價通常再低 10–15%。</p>`:''}
   <h3>每公里成本</h3><label class="sh-km">一年開 <select id="sh-km"><option value="6000">6,000 公里</option><option value="7000" selected>7,000 公里</option><option value="8000">8,000 公里</option></select><b id="sh-kmv"></b></label>
-  <p class="sh-note">牌價 ${wan(c.list)} 萬，扣折讓、加領牌後實付 ${wan(c.real)} 萬。${c.asof} 查價。成本不含稅金與保險，也沒扣貨物稅減免等政府補助，所以實際買價可能更低。車圖是示意插畫。</p></div>`;
+  <p class="sh-note">${c.off?'停售前最後':''}牌價 ${wan(c.list)} 萬，扣折讓、加領牌後實付 ${wan(c.real)} 萬。${when(c)}成本不含稅金與保險，也沒扣貨物稅減免等政府補助，所以實際買價可能更低。車圖是示意插畫。</p></div>`;
   const draw=()=>{const k=cost(c,years),parts=[['折舊',k.dep],['保養',k.maint],['賣車費用',k.sell]];
     $('#sh-live',dlg).innerHTML=`<div class="sh-num"><b>${nf(k.month)}</b><span>元／月，${years} 年共 ${wan(k.total)} 萬</span></div><div class="sh-bar">${parts.map(([,v],i)=>`<div style="flex:${v};background:${shades[i]}"></div>`).join('')}</div><ul class="sh-key">${parts.map(([n,v],i)=>`<li><i style="background:${shades[i]}"></i>${n}<b>${wan(v,1)} 萬</b></li>`).join('')}</ul><p class="sh-note">殘值可信度${CONF[k.conf]}</p>`;
     $('#sh-rows',dlg).innerHTML=YEARS.map(y=>{const q=cost(c,y);return`<tr class="${y===years?'on':''}"><td>${y} 年</td><td>${wan(q.resale)} 萬</td><td>${q.trade?wan(q.trade)+' 萬':'—'}</td><td>${pct(q.keep)}%</td><td>${nf(q.month)}</td></tr>`}).join('');

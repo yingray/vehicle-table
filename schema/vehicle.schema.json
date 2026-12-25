@@ -60,6 +60,7 @@
         "model": { "type": "string", "description": "e.g. 'Corolla Cross'" },
         "trim": { "type": "string", "description": "Optional trim level, e.g. '旗艦'." },
         "model_year": { "type": "integer", "minimum": 1990, "maximum": 2100 },
+        "on_sale": { "type": "boolean", "description": "false if you cannot order this car new in Taiwan any more. list_price is then the last known price. Leave it out for a car on sale." },
         "powertrain": {
           "enum": ["gasoline", "diesel", "hybrid", "phev", "bev"],
           "description": "Split documents by powertrain: depreciation curves differ a lot (esp. bev)."
