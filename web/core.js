@@ -10,7 +10,7 @@ export const wan=(n,d=n>=1e6?0:1)=>(n/1e4).toFixed(d);
 export const pct=n=>Math.round(n*100);
 export const brand=c=>({'Mercedes-Benz':'Benz',Volkswagen:'VW'}[c.b]||c.b);
 export const trim=c=>c.t.replace(/\s*\((?:Flagship|Premier|single grade|single-motor RWD|後輪驅動|AWD|Hatchback)\)/gi,'').replace('Single grade','單一車型');
-export const label=c=>`${brand(c)} ${c.m}`;
+export const label=c=>c.m.startsWith('Range Rover')?c.m:`${brand(c)} ${c.m}`;
 
 // Same formula as the old page: loss of value + service + cost of the sale.
 export function cost(c,years){

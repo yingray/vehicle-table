@@ -11,10 +11,15 @@
 | `data/vehicles.json` | 正式資料（array，一台車一個 element） |
 | `examples/vehicles.example.json` | 填寫範例（數字是示意，非真實行情） |
 | `validate.py` | 驗證 + 自動重算衍生欄位 |
-| `web/` | 檢視頁「車價週報」：殘值分布、排行、各預算最省、完整行情表 |
-| `build_web.py` | 產生 `web/data.json` |
-| `data/used-listings.md` | 中古車開價（2026-08-11 與 2026-12-25 擷取） |
-| `old.html` | 舊的檢視頁 |
+| `tools/check_records.py` | **合併前**檢查 agent 產出的單車記錄（殘值遞減、收購價、無衍生欄位） |
+| `tools/build_web_data.py` | 把 `data/vehicles.json` 拆成頁面用的兩個檔 |
+| `web/car-data.js` | 產生檔：排行榜、表格、圖表要的精簡欄位（首屏載入） |
+| `web/car-detail.js` | 產生檔：來源與推算紀錄（開明細才載入） |
+| `index.html` | 靜態檢視頁：排行榜、成本結構、完整比較、並排比較、廠牌、明細抽屜 |
+| `web/index.html`、`core.js`、`core.css` | 檢視頁「車價週報」：殘值分布、排行、各預算最省、可搜尋的行情表 |
+| `build_web.py` | 產生「車價週報」用的 `web/data.json` |
+| `data/used-listings.md` | 中古車開價（車商開價，標題有擷取日期） |
+| `old.html` | 最早的檢視頁 |
 | `docs/METHODOLOGY.md` | **數字怎麼推估出來的** —— 成本模型、五階段工作流、已知弱點 |
 | `docs/agent-rules.md` | 可直接貼進 prompt 的 agent 規則原文 |
 | `TODO.md` | 已知但還沒修的資料品質問題 |
@@ -22,41 +27,101 @@
 要新增車款或更新行情，**先讀 `docs/METHODOLOGY.md`**。裡面每一條規則都對應一個真實
 踩過的坑，照著做才不會產出看起來合理但其實錯掉的數字。
 
-## 檢視
+## 線上版
+
+https://yingray.github.io/vehicle-table/
+
+GitHub Pages 從 `gh-pages` 分支的根目錄出站，內容與 `main` 相同。
+更新站台的方式：把要上線的 commit 推到 `gh-pages`。
 
 ```sh
-python3 build_web.py                       # 資料有改才需要跑
-python3 -m http.server 8791 -d web
-# 瀏覽器開 http://127.0.0.1:8791/
+git push origin main:gh-pages
 ```
 
-頁面讀 `web/data.json`，由 `build_web.py` 從 `data/vehicles.json` 與
-`data/used-listings.md`（8891 中古開價）產生。改完資料要重跑，頁面才會更新。
-字型用 Google Fonts，圖表與車圖是手刻的 HTML／SVG。
+`.nojekyll` 讓 Pages 跳過 Jekyll，直接照原樣送出檔案。
 
-舊頁面保留在 `old.html`，要從專案根目錄開 server 才讀得到資料。
+## 本機檢視
+
+```sh
+python3 tools/build_web_data.py   # 改過 data/vehicles.json 才需要重跑
+python3 -m http.server 8791
+# 瀏覽器開 http://127.0.0.1:8791/index.html
+```
+
+另一個檢視頁「車價週報」在 `web/`，讀 `web/data.json`：
+
+```sh
+python3 build_web.py                       # 改過 data/ 才需要重跑
+# 用上面同一個 server 開 http://127.0.0.1:8791/web/
+```
+
+`index.html` 讀 `web/car-data.js`，不直接讀 `data/vehicles.json` —— 原始檔有 3.7 MB，
+其中九成是來源說明文字。`tools/build_web_data.py` 把它拆成首屏要的精簡資料
+（`web/car-data.js`）與開明細才載入的來源紀錄（`web/car-detail.js`）。
+兩個都是產生檔，直接編輯會在下次重跑時被蓋掉。
+
+頁面用 ES module 載資料，瀏覽器會擋住 `file://`，所以一定要用上面的 server 開，
+雙擊沒有用。字型走 Google Fonts（Chivo / Chivo Mono / Noto Sans TC），
+離線時退回系統字型，其餘功能不受影響。
+
+上方可切換持有年限（1 / 3 / 5 / 7 / 10 年）、單位（總額 / 每年 / 每月）與排序方式。
+四個呈現選項用網址參數調整：
+
+| 參數 | 值 | 預設 |
+|---|---|---|
+| `basis` | `兩者並列` / `自售價` / `車商收購價` | `兩者並列` |
+| `barColor` | `廠牌識別色` / `單色琥珀` | `廠牌識別色` |
+| `confidence` | `0` 關閉信心標記 | 顯示 |
+| `rankCount` | 5–40，排行榜預設顯示幾名 | `15` |
+
+### 車體型式與價格帶
+
+`body`（房車 / SUV / 旅行車 / MPV / 跑車）不在 schema 裡，由
+`tools/build_web_data.py` 的 `BODY_BY_MODEL` 對照表指定。新增車款時如果沒有對照，
+建置會直接失敗 —— 這是刻意的，分類要由人決定。`band`（價格帶）則由 `real_cost` 自動分級。
 
 ## 資料現況與可信度
 
-`data/vehicles.json` 目前有 144 台台灣市場車款，數字是查證後填入，不是示意值。
-其中 114 台查於 2026 年 8 月，30 台熱門車（依 2026 年 11 月掛牌排行挑選）查於 2026-12-25。
-每個估價點都帶 `source` / `confidence` / `as_of`，共引用 1831 筆來源。
-720 個殘值估價點的可信度分布：
+`data/vehicles.json` 目前有 179 台台灣市場車款，數字是查證後填入，不是示意值。
+每個估價點都帶 `source` / `confidence` / `as_of`，共引用 2,218 筆來源。
+
+| 廠牌 | 台數 | | 動力 | 台數 | | 車體 | 台數 |
+|---|---|---|---|---|---|---|---|
+| Lexus | 31 | | 汽油 | 93 | | SUV | 94 |
+| Mercedes-Benz | 29 | | 純電 | 36 | | 房車 | 48 |
+| BMW | 28 | | 油電 | 33 | | 旅行車 | 19 |
+| Toyota | 22 | | 插電油電 | 11 | | MPV | 11 |
+| Audi | 22 | | 柴油 | 6 | | 跑車 | 7 |
+| Volvo | 11 | |  |  | |  |  |
+| Honda | 6 | |  |  | |  |  |
+| Tesla | 5 | |  |  | |  |  |
+| Land Rover | 5 | |  |  | |  |  |
+| Hyundai | 3 | |  |  | |  |  |
+| Nissan | 3 | |  |  | |  |  |
+| Volkswagen / Foxtron / Mazda / MG / Suzuki / Porsche / Ford / Kia / Mitsubishi | 2 / 2 / 2 / 2 / 2 / 1 / 1 / 1 / 1 | |  |  | |  |  |
+
+895 個殘值估價點的可信度分布：
 
 | 年份 | high | medium | low |
 |---|---|---|---|
-| 1 年 | 20 | 84 | 40 |
-| 3 年 | 13 | 106 | 25 |
-| 5 年 | 6 | 57 | 81 |
-| 7 年 | 1 | 20 | 123 |
-| 10 年 | 0 | 2 | 142 |
-
-折讓一律不含政府補助：2,000cc 以下新車的 5 萬元貨物稅減免、汰舊換新都沒有扣掉。
+| 1 年 | 20 | 103 | 56 |
+| 3 年 | 13 | 128 | 38 |
+| 5 年 | 6 | 80 | 93 |
+| 7 年 | 1 | 22 | 156 |
+| 10 年 | 0 | 2 | 177 |
 
 **7 年與 10 年幾乎全部是 `low`，這是結構性的**：這些車幾乎都是現行世代新車，
 市場上根本沒有 7 年以上的成交紀錄。這些數字的做法是拿上一代車型在該車齡的
 真實中古行情，換算成保值率後套到這台車上，`source` 欄位裡有寫明是外推。
 拿來排序、比較高低是可靠的；拿單一絕對值當精算基礎則不行。
+
+實測 179 台的結果，**折舊佔 10 年總成本 69%–90%**，保養佔剩下的部分。
+所以選車時二手保值率的權重，應該遠高於保養便宜與否。
+
+折讓一律不含政府補助：2,000cc 以下新車的 5 萬元貨物稅減免、汰舊換新都沒有扣掉。
+
+跨車款交叉檢查已於 2026-08-22 跑完（七個視角 + 對抗式反駁驗證），
+結果與尚未修的既有問題記在 `TODO.md`。
 
 ## 欄位對照（你的原始名詞 → schema 欄位）
 
@@ -96,6 +161,11 @@ python3 -m http.server 8791 -d web
 3. 到 8891 / 車商報價查該車款 1/3/5/7/10 年、對應低里程帶的售價，
    填進 `value_checkpoints[].private_sale_price`。
 4. 查原廠保養手冊或車主社群，粗估各區間保養費填 `period_cost`。
-5. 跑 `python3 validate.py data/vehicles.json --fix`。
-6. `cost_summary` 就是答案：每年攤提成本 (`cost_per_year`) 與每公里成本 (`cost_per_km`)，
+5. 派 agent 產出的記錄先各自存成一個 JSON，合併前跑
+   `python3 tools/check_records.py <暫存目錄>/*.json`。它擋的是 `validate.py` 擋不到的
+   錯：殘值沒有嚴格遞減、車商收購價高於自售價、記錄裡塞了衍生欄位。
+6. 合併後跑 `python3 validate.py data/vehicles.json --fix`，再跑
+   `python3 tools/build_web_data.py` 把新車帶進頁面。
+   新車型還要在 `build_web_data.py` 的 `BODY_BY_MODEL` 補車體分類，否則建置會直接失敗。
+7. `cost_summary` 就是答案：每年攤提成本 (`cost_per_year`) 與每公里成本 (`cost_per_km`)，
    拿這兩個數字跨車款比較。

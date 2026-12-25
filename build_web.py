@@ -19,10 +19,10 @@ used={k:v for k,v in used.items() if v['rows']}
 def body(b,m):
     if m in('Alphard','Sienna','LM350h','Custin','Multivan','V250d','2 Series Active Tourer','B-Class'):return 'mpv' if m not in('2 Series Active Tourer','B-Class') else 'hatch'
     if m in('Land Cruiser','Jimny'):return 'offroad'
-    if m=='V60':return 'wagon'
+    if m=='V60' or m.endswith((' Touring',' Estate',' Avant',' Shooting Brake','Avant e-tron')):return 'wagon'
     if m in('GR86','GR Supra','Z4','2 Series Coupé','4 Series','CLE'):return 'coupe'
     if m in('GR Yaris','A3 Sportback','1 Series','A-Class','Q2','EX30','Fit','Civic','Swift','Bria'):return 'hatch'
-    if m in('Camry','Corolla Altis','Sentra','Crown','Prius PHEV','ES300h','ES500e','Model 3','Model S','A5','A6','A6 e-tron','A7 Sportback','A8','2 Series Gran Coupé','3 Series','5 Series','7 Series','i4','i5','C-Class','E-Class','CLA','EQE'):return 'sedan'
+    if m in('Camry','Corolla Altis','Sentra','Crown','Prius PHEV','ES300h','ES500e','Model 3','Model S','A5','A6','A6 e-tron','A7 Sportback','A8','2 Series Gran Coupé','3 Series','5 Series','7 Series','i4','i5','C-Class','E-Class','S-Class','CLA','EQE','EQS','IS300h','LS500h'):return 'sedan'
     return 'suv'
 def family(b,m):
     key={'NX':'Lexus NX','RX':'Lexus RX','ES3':'Lexus ES','UX':'Lexus UX'}
