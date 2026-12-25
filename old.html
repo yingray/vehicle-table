@@ -61,7 +61,8 @@
   th { color: var(--ink-soft); font-weight: 500; font-size: 12px; }
   th:first-child, td:first-child { text-align: left; }
   td.num { font-variant-numeric: tabular-nums; }
-  tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  tbody tr { background: var(--brand-bg, transparent); }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent) 10%, var(--brand-bg, transparent)); }
   details { border-bottom: 1px solid var(--line); }
   details:last-child { border-bottom: 0; }
   summary {
@@ -153,6 +154,17 @@ function costAt(v, years) {
 
 const full = v => [v.brand, v.model, v.trim].filter(Boolean).join(" ");
 
+// Keep the same maker visually grouped while avoiding a hard-coded list that
+// would need maintenance whenever a new brand is added to the data file.
+function brandBackground(brand) {
+  const normalized = String(brand || "").trim().toLowerCase();
+  if (!normalized) return "transparent";
+  let hash = 0;
+  for (const character of normalized) hash = (hash * 31 + character.charCodeAt(0)) | 0;
+  const hue = ((hash % 360) + 360) % 360;
+  return `hsl(${hue} 70% 92%)`;
+}
+
 // Chart labels: brand + model is enough until two cars share it (three RAV4 trims,
 // two Camrys), at which point the trim is the only thing telling them apart.
 let AMBIGUOUS = new Set();
@@ -201,7 +213,7 @@ function rankedChart(rows) {
 
 function overviewTable(rows, annualKm) {
   const km = annualKm * 10;
-  const tr = rows.map(r => `<tr>
+  const tr = rows.map(r => `<tr style="--brand-bg:${brandBackground(r.v.brand)}">
     <td>${esc(full(r.v))} <span class="badge">${esc(r.v.powertrain)}</span></td>
     <td class="num">${nf(r.v.purchase.real_cost)}</td>
     <td class="num">${nf(r.c.resale)}</td>

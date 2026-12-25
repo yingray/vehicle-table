@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>車價週報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="core.css">
+<style>
+:root{color-scheme:light;--red:#d81e3a;--blue:#123a7a;--s-bg:#fff;--s-ink:#101828;--s-accent:#d81e3a;--s-field:#ffd9dd;--s-r:4px;--seg-r:4px;--s-title:900 28px "Noto Serif TC",serif;--s-num:900 48px "Noto Serif TC",serif}
+body{background:#fff;color:var(--s-ink);font:17px/1.7 "Noto Sans TC","PingFang TC",sans-serif}
+.w{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+header.w{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid;padding-bottom:8px;font-size:14px}.mast b{font:900 22px "Noto Serif TC",serif}
+h1,h2{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,68px);line-height:1.18;margin:26px 0 12px;max-width:17em}
+.lede{max-width:40em;margin:0 0 22px;font-size:18px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}.ctl .seg{width:min(100%,380px)}
+.swarm{margin-top:14px}.lane{display:grid;grid-template-columns:104px 1fr;border-top:1px solid #c9ced8;align-items:center}
+.lane:last-of-type{border-bottom:1px solid #c9ced8}
+.lane h3{margin:0;font-size:18px;line-height:1.3}.lane h3 small{display:block;font-size:13px;font-weight:400}
+.dots{position:relative}.dots button{position:absolute;padding:0;border:0;background:none;width:var(--cw);height:calc(var(--cw)*.42);transform:translate(-50%,-50%);transition:left .5s,top .5s}
+.dots button::before{content:"";position:absolute;inset:-5px -1px}
+.dots button:hover,.dots button:focus-visible{z-index:4;scale:1.7}
+.med{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--red);transition:left .5s}.med span{position:absolute;bottom:2px;left:6px;font-size:14px;font-weight:700;color:var(--red);background:#fff;padding:0 4px;white-space:nowrap;line-height:1.3}
+.axis{display:grid;grid-template-columns:104px 1fr;font-size:13px}.axis div{position:relative;height:28px}.axis i{position:absolute;transform:translateX(-50%);font-style:normal;top:4px}
+.cap{font-size:14px;margin:6px 0 0;color:#475069}
+.pink{background:#ffd9dd;margin-top:56px;padding-block:52px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px 64px}
+h2{font-size:clamp(27px,3.2vw,40px);line-height:1.25;margin:0 0 18px}
+ol{list-style:none;margin:0;padding:0}
+.rank button{width:100%;border:0;border-top:1px solid #10182833;background:none;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 0;min-height:60px;line-height:1.35}
+.rank small{display:block;font-size:14px}.rank em{font:900 27px "Noto Serif TC",serif;font-style:normal}
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:28px}.tiers h3{font-size:18px;margin:0 0 10px;border-top:4px solid var(--blue);padding-top:10px}
+.tiers .rank button{grid-template-columns:1fr auto}.tiers .rank em{font-size:21px}.tiers .rank li button{border-color:#c9ced8}
+.all{margin-block:60px;padding-bottom:env(safe-area-inset-bottom,0px)}.tb{overflow-x:auto;max-height:70vh;overscroll-behavior-x:contain;border-block:3px solid}
+.tb table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}.tb th{position:sticky;top:0;background:#fff;z-index:1;padding:0;text-align:right;border-bottom:1px solid}
+.tb th:first-child,.tb td:first-child{text-align:left}.tb th button{border:0;background:none;min-height:46px;font-weight:700;padding:0 8px;white-space:nowrap}.tb th[aria-sort] button{color:var(--red)}
+.tb td{padding:10px 8px;text-align:right;border-bottom:1px solid #dfe3ea;white-space:nowrap}.tb td:first-child{white-space:normal}.tb td button{border:0;background:none;text-align:left;padding:0;font-weight:700;min-height:44px;text-decoration:underline;text-decoration-color:#d81e3a66;text-underline-offset:4px}.tb td small{display:block;font-weight:400;font-size:13px}
+@media(max-width:1100px){.tiers{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.two,.tiers{grid-template-columns:1fr}.lane{grid-template-columns:1fr;padding-top:10px}.lane h3{display:flex;gap:10px;align-items:baseline}.axis{grid-template-columns:1fr}.axis span{display:none}.tb .x{display:none}.mast span{font-size:13px}}
+</style></head><body>
+<header class="w"><div class="mast"><b>車價週報</b><span><span id="asof"></span></span></div>
+<h1 id="h"></h1><p class="lede" id="lede"></p>
+<div class="ctl"><b>開了幾年之後？</b><div id="yrs"></div></div></header>
+<main><section class="w swarm" aria-label="各動力殘值分布"><div id="lanes"></div><div class="axis"><span></span><div id="ax"></div></div><p class="cap">一台小車代表一個車款，越右邊剩下的價值越高。紅線是該動力的中位數。點車看細節。</p></section>
+<section class="pink"><div class="w two"><div><h2 id="t1"></h2><ol class="rank" id="top"></ol></div><div><h2 id="t2"></h2><ol class="rank" id="bot"></ol></div></div></section>
+<section class="w" style="padding-block:56px 0"><h2>同樣預算，每月花最少的是誰</h2><div class="tiers" id="tiers"></div></section>
+<section class="w all"><h2>完整行情</h2><div class="tb"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><p class="cap">金額單位為萬元，每月成本單位為元。7 年與 10 年多為推估，適合比高低，不適合當精確報價。</p></section></main>
+<script type="module">
+import{load,asOf,cost,car,seg,onSeg,openSheet,$,$$,esc,nf,wan,pct,brand,label,trim,POWER}from'./core.js';
+const INK={hybrid:'#123a7a',gasoline:'#5b6478',phev:'#2f7fc1',bev:'#e0506a',diesel:'#8a5a2b'},paint=c=>INK[c.p];
+let years=5,sort='month',dir=1;const cars=await load({paint});$('#asof').textContent=`${cars.length} 款，${asOf.map(d=>d.slice(0,7).replace('-','/')).join('–')} 查價`;const by=id=>cars.find(c=>c.id===id);
+$('#yrs').outerHTML=seg('yrs',years);
+const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const row=(c,t)=>`<li><button data-id="${c.id}">${car(c,paint(c))}<span><b>${esc(label(c))}</b><small>${esc(trim(c))}，${POWER[c.p]}</small></span><em>${t}</em></button></li>`;
+function swarm(){
+  const lo=years<=3?.4:years===5?.3:years===7?.2:.1,hi=years===1?.9:years===3?.8:years===5?.7:years===7?.6:.5,x=k=>(k-lo)/(hi-lo)*92+4;
+  $('#lanes').innerHTML='';
+  for(const p of['hybrid','gasoline','phev','bev','diesel']){
+    const g=cars.filter(c=>c.p===p),m=med(g.map(c=>cost(c,years).keep)),el=document.createElement('div');el.className='lane';
+    el.innerHTML=`<h3>${POWER[p]}<small>${g.length} 款</small></h3><div class="dots"></div>`;$('#lanes').append(el);
+    const box=$('.dots',el),W=box.clientWidth,cw=W<500?31:46,ch=cw*.47,put=[];
+    for(const c of g.sort((a,b)=>cost(a,years).keep-cost(b,years).keep)){const px=x(cost(c,years).keep)/100*W;let r=0,y;for(;;r++){y=(r%2?1:-1)*Math.ceil(r/2)*ch;if(!put.some(q=>Math.abs(q.x-px)<cw*.98&&Math.abs(q.y-y)<ch*.95))break}put.push({c,x:px,y})}
+    const top=Math.min(...put.map(q=>q.y)),bot=Math.max(...put.map(q=>q.y)),H=bot-top+ch+44;
+    box.style.cssText=`height:${H}px;--cw:${cw}px`;
+    box.innerHTML=`<div class="med" style="left:${x(m)}%"><span>剩 ${pct(m)}%</span></div>`+put.map(q=>`<button data-id="${q.c.id}" style="left:${q.x/W*100}%;top:${q.y-top+ch/2+8}px" title="${esc(label(q.c))} ${pct(cost(q.c,years).keep)}%" aria-label="${esc(label(q.c)+' '+trim(q.c))}，剩 ${pct(cost(q.c,years).keep)}%">${car(q.c,paint(q.c))}</button>`).join('');
+  }
+  $('#ax').innerHTML=[0,1,2,3,4].map(i=>{const k=lo+(hi-lo)*i/4;return`<i style="left:${x(k)}%">${pct(k)}%</i>`}).join('');
+}
+const COL=[['name','車款'],['real','買進'],['resale','賣出','x'],['keep','剩幾成'],['month','每月成本']];
+function table(){
+  const val={name:c=>label(c),real:c=>c.real,resale:c=>cost(c,years).resale,keep:c=>cost(c,years).keep,month:c=>cost(c,years).month}[sort];
+  $('#th').innerHTML=COL.map(([k,n,x])=>`<th class="${x||''}" ${k===sort?`aria-sort="${dir>0?'ascending':'descending'}"`:''}><button data-k="${k}">${n}${k===sort?(dir>0?' ↑':' ↓'):''}</button></th>`).join('');
+  $('#tb').innerHTML=[...cars].sort((a,b)=>{const p=val(a),q=val(b);return dir*(typeof p==='string'?p.localeCompare(q):p-q)}).map(c=>{const k=cost(c,years);return`<tr><td><button data-id="${c.id}">${esc(label(c))}<small>${esc(trim(c))}</small></button></td><td>${wan(c.real)}</td><td class="x">${wan(k.resale)}</td><td>${pct(k.keep)}%</td><td><b>${nf(k.month)}</b></td></tr>`}).join('');
+}
+function draw(){
+  const m=p=>pct(med(cars.filter(c=>c.p===p).map(c=>cost(c,years).keep))),h=m('hybrid'),b=m('bev');
+  $('#h').textContent=`開 ${years} 年，油電車還值 ${h}%，純電車剩 ${b}%`;
+  const all=cars.map(c=>cost(c,years).month).sort((x,y)=>x-y);
+  $('#lede').textContent=`差距是 ${h-b} 個百分點。${cars.length} 款車的每月成本從 ${nf(all[0])} 元到 ${nf(all.at(-1))} 元，中間值是 ${nf(med(all))} 元，而大部分的錢花在折舊。`;
+  swarm();const k=[...cars].sort((x,y)=>cost(y,years).keep-cost(x,years).keep),f=c=>pct(cost(c,years).keep)+'%';
+  $('#t1').textContent=`${years} 年後最保值`;$('#t2').textContent=`${years} 年後跌最多`;
+  $('#top').innerHTML=k.slice(0,7).map(c=>row(c,f(c))).join('');$('#bot').innerHTML=k.slice(-7).reverse().map(c=>row(c,f(c))).join('');
+  $('#tiers').innerHTML=[[0,1e6,'100 萬以下'],[1e6,1.5e6,'100–150 萬'],[1.5e6,2.2e6,'150–220 萬'],[2.2e6,3e6,'220–300 萬'],[3e6,1e9,'300 萬以上']].map(([a,b,n])=>`<div><h3>${n}</h3><ol class="rank">${cars.filter(c=>c.real>=a&&c.real<b).sort((x,y)=>cost(x,years).month-cost(y,years).month).slice(0,4).map(c=>`<li><button data-id="${c.id}"><span><b>${esc(label(c))}</b><small>${esc(trim(c))}</small></span><em>${nf(cost(c,years).month)}</em></button></li>`).join('')}</ol></div>`).join('');
+  table();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openSheet(by(b.dataset.id),years);const s=e.target.closest('#th button');if(s){dir=s.dataset.k===sort?-dir:({keep:-1,resale:-1}[s.dataset.k]||1);sort=s.dataset.k;table()}});
+onSeg($('#yrs'),y=>{years=y;draw()});draw();
+let lw=$('#lanes').clientWidth;new ResizeObserver(()=>{const w=$('#lanes').clientWidth;if(w!==lw){lw=w;requestAnimationFrame(swarm)}}).observe($('#lanes'));
+</script></body></html>

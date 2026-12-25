@@ -1,0 +1,46 @@
+/* Shared parts: reset and car sheet. The page sets the --s-* colours. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--s-accent,#06f);outline-offset:2px}
+.car{display:block;width:100%;height:auto;overflow:visible}
+body.locked{overflow:hidden}
+dialog.sheet{border:0;padding:0;margin:auto;width:min(760px,100%);max-width:none;max-height:min(92dvh,900px);background:var(--s-bg);color:var(--s-ink);border-radius:var(--s-r,20px);overflow:hidden}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:rgb(0 0 0/.55)}
+.sh-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 clamp(18px,4vw,36px) calc(28px + env(safe-area-inset-bottom,0px))}
+.sh-top{position:relative;flex:none;background:var(--s-field);color:var(--s-field-ink,var(--s-ink));padding:20px clamp(18px,4vw,36px) 0;display:grid;grid-template-columns:1fr minmax(0,46%);align-items:end;gap:12px}
+.sh-top h2{margin:0;font:var(--s-title);line-height:1.1;padding-right:8px;overflow-wrap:anywhere}
+.sh-top p{margin:6px 0 18px;font-size:14px;line-height:1.45}
+.sh-top .car{margin-bottom:-6px}
+.sh-x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--s-ink);color:var(--s-bg);font-size:22px;line-height:1;z-index:2}
+.seg{display:flex;border:1.5px solid currentColor;border-radius:var(--seg-r,999px);overflow:hidden;width:100%;max-width:420px}
+.seg button{flex:1;min-height:44px;border:0;background:none;padding:0 6px;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--seg-on,var(--s-ink));color:var(--seg-on-ink,var(--s-bg));font-weight:700}
+.sh-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:20px 0 14px}
+.sh-num b{font:var(--s-num);line-height:1;color:var(--s-accent)}
+.sh-num span{font-size:15px}
+.sh-bar{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px}
+.sh-key{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+.sh-key li{display:flex;gap:9px;align-items:center}.sh-key li b{margin-left:auto}
+.sh-key i{width:12px;height:12px;border-radius:3px;flex:none}
+.sheet h3{font-size:17px;margin:30px 0 8px}
+.sheet table{width:100%;border-collapse:collapse;font-size:15px}
+.sheet th{font-weight:500;font-size:13px;text-align:right;padding:6px 0}
+.sheet td{text-align:right;padding:9px 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.sheet th:first-child,.sheet td:first-child{text-align:left}
+.sheet tr.on td{font-weight:700;color:var(--s-accent)}
+.sh-used{display:grid;gap:7px;font-size:14px}
+.sh-used div{display:grid;grid-template-columns:44px 1fr 104px;gap:10px;align-items:center}
+.sh-used u{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);position:relative}
+.sh-used u i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--s-accent);min-width:12px}
+.sh-used span:last-child{text-align:right}
+.sh-note{font-size:14px;line-height:1.6;margin:10px 0 0;opacity:.82}
+.sh-km{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+.sh-km select{font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid currentColor;-webkit-appearance:none;appearance:none;background:var(--s-bg);padding:0 14px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){dialog.sheet{margin:auto 0 0;width:100%;max-height:92dvh;border-radius:var(--s-r,20px) var(--s-r,20px) 0 0}.sh-top{grid-template-columns:1fr minmax(0,42%);padding-top:26px}}
+@media(prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
